@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: weighted
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/DevOps-in-Practice/argo-rollouts-in-practice-gitops.git
+    targetRevision: main
+    path: apps/weighted
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: weighted
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+  # Argo Rollouts owns the weights on the route, so Argo CD must leave them alone.
+  ignoreDifferences:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      jqPathExpressions:
+        - .spec.rules[].backendRefs[].weight

@@ -1,0 +1,35 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: colors
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: colors
+  template:
+    metadata:
+      labels:
+        app: colors
+    spec:
+      containers:
+        - name: colors
+          image: argoproj/rollouts-demo:blue
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /, port: 8080}
+  strategy:
+    canary:
+      stableService: colors-stable
+      canaryService: colors-canary
+      trafficRouting:
+        plugins:
+          argoproj-labs/gatewayAPI:
+            httpRoute: colors
+            namespace: weighted
+      steps:
+        - setWeight: 5
+        - pause: {}
+        - setWeight: 50
+        - pause: {duration: 40s}
