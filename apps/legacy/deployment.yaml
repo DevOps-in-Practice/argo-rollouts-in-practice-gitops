@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: legacy
 spec:
-  replicas: 0
+  replicas: 4
   selector:
     matchLabels:
       app: legacy
@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: legacy
-          image: argoproj/rollouts-demo:green
+          image: argoproj/rollouts-demo:blue
           ports:
             - containerPort: 8080
           readinessProbe:
