@@ -1,0 +1,22 @@
+# Sends requests to the legacy app all the time and counts the failed ones:
+#   kubectl -n legacy logs traffic --tail=1
+apiVersion: v1
+kind: Pod
+metadata:
+  name: traffic
+  namespace: legacy
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: traffic
+      image: curlimages/curl:8.17.0
+      command: [sh, -c]
+      args:
+        - |
+          sent=0; failed=0
+          while true; do
+            curl -sf -m 2 -o /dev/null http://legacy/color || failed=$((failed + 1))
+            sent=$((sent + 1))
+            [ $((sent % 10)) -eq 0 ] && echo "requests: $sent, failed: $failed"
+            sleep 0.05
+          done

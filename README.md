@@ -9,6 +9,7 @@ it, and Argo Rollouts decides how fast a new version reaches the users.
 | `lab/plugin/` | The Gateway API traffic plugin, for Arm (`arm64`) and Intel or AMD (`amd64`) machines |
 | `apps/` | One folder per application, with its Rollout, Services and route |
 | `argocd/` | One Argo CD Application per folder in `apps/` |
+| `migration/` | Lecture 2.5: the files that move the running Deployment in `apps/legacy` to a Rollout |
 
 ## Start
 

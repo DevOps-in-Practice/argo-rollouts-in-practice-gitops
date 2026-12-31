@@ -1,0 +1,29 @@
+# argocd/legacy.yaml plus the part that leaves the replica count of the
+# Deployment to Argo Rollouts while the migration runs.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: legacy
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/DevOps-in-Practice/argo-rollouts-in-practice-gitops.git
+    targetRevision: main
+    path: apps/legacy
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: legacy
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: legacy
+      jsonPointers:
+        - /spec/replicas
