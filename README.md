@@ -12,20 +12,25 @@ it, and Argo Rollouts decides how fast a new version reaches the users.
 
 ## Start
 
-You need Docker, kind, kubectl, Helm and the Argo Rollouts kubectl plugin.
+You need Docker (about 4 CPUs and 8 GB of memory), git, [kind](https://kind.sigs.k8s.io/), kubectl,
+[Helm](https://helm.sh/) and the
+[Argo Rollouts kubectl plugin](https://argo-rollouts.readthedocs.io/en/stable/installation/#kubectl-plugin-installation).
+On Windows, work inside WSL 2.
 
 1. **Fork this repository**, because every release in the course is a commit that you push. Clone your fork.
-2. Put the address of your fork into the Applications, then commit and push:
+2. Point the Argo CD Applications at your fork, then commit and push:
 
    ```bash
-   # Linux: sed -i, macOS: sed -i ''
-   sed -i 's#DevOps-in-Practice/#<your account>/#' argocd/*.yaml
+   lab/use-my-fork.sh
+   git commit -am "Use my fork" && git push
    ```
 3. Build the lab. You can run it again at any time:
 
    ```bash
    lab/up.sh
    ```
+
+   Or build it in the parts of lecture 1.3: `lab/up.sh cluster`, then `lab/up.sh rollouts`, then `lab/up.sh argocd`.
 4. Hand an application to Argo CD:
 
    ```bash
