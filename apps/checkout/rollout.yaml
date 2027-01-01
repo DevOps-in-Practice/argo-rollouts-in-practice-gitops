@@ -22,13 +22,14 @@ spec:
     spec:
       containers:
         - name: checkout
-          image: ghcr.io/stefanprodan/podinfo:6.10.0
+          image: ghcr.io/stefanprodan/podinfo:6.10.1
           command:
             - ./podinfo
             - --port=9898
             - --port-metrics=9797
-            - --ui-message=checkout version 2
-            - --ui-color=#16a34a
+            - --ui-message=checkout version 3
+            - --random-error=true   # the bug: about one request in three fails
+            - --ui-color=#dc2626
           ports:
             - containerPort: 9898
           readinessProbe:
