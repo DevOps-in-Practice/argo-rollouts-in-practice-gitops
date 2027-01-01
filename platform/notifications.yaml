@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argo-rollouts-notification-configmap
+  namespace: argo-rollouts
+data:
+  # where: a webhook, which can be any HTTP address
+  service.webhook.chat: |
+    url: http://chat.monitoring
+    headers:
+      - name: Content-Type
+        value: application/json
+
+  # when: an event of the Rollout
+  trigger.on-rollout-paused: |
+    - send: [paused]
+  trigger.on-rollout-aborted: |
+    - send: [aborted]
+  trigger.on-rollout-completed: |
+    - send: [completed]
+
+  # what: the message
+  template.paused: |
+    webhook:
+      chat:
+        method: POST
+        body: |
+          {"mood": "wait", "text": "{{.rollout.metadata.name}} is paused."}
+  template.aborted: |
+    webhook:
+      chat:
+        method: POST
+        body: |
+          {"mood": "bad", "text": "{{.rollout.metadata.name}} was aborted. Everybody is back on the old version."}
+  template.completed: |
+    webhook:
+      chat:
+        method: POST
+        body: |
+          {"mood": "good", "text": "{{.rollout.metadata.name}}: revision {{index .rollout.metadata.annotations `rollout.argoproj.io/revision`}} is live."}
