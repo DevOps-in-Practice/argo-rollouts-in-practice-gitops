@@ -17,12 +17,12 @@ spec:
     spec:
       containers:
         - name: shop
-          image: ghcr.io/stefanprodan/podinfo:6.9.0
+          image: ghcr.io/stefanprodan/podinfo:6.9.1
           command:
             - ./podinfo
             - --port=9898
             - --port-metrics=9797
-            - --ui-message=shop version 1
+            - --ui-message=shop version 2
             - --ui-color=#34577c
           ports:
             - containerPort: 9898
