@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: colors
-          image: argoproj/rollouts-demo:purple
+          image: argoproj/rollouts-demo:green
           ports:
             - containerPort: 8080
           readinessProbe:
@@ -35,6 +35,6 @@ spec:
             replicas: 1
         - setWeight: 10
         - pause: {}
-        # and now most of the users
+        # and now most of the users, on the same single pod
         - setWeight: 80
         - pause: {}
