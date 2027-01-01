@@ -17,14 +17,13 @@ spec:
     spec:
       containers:
         - name: shop
-          image: ghcr.io/stefanprodan/podinfo:6.9.2
+          image: ghcr.io/stefanprodan/podinfo:6.9.1
           command:
             - ./podinfo
             - --port=9898
             - --port-metrics=9797
-            - --random-error=true   # the bug: about one request in three fails
-            - --ui-message=shop version 3
-            - --ui-color=#b45309
+            - --ui-message=shop version 2
+            - --ui-color=#34577c
           ports:
             - containerPort: 9898
           readinessProbe:
