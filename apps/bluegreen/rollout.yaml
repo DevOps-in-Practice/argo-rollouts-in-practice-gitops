@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: colors
-          image: argoproj/rollouts-demo:bad-green
+          image: argoproj/rollouts-demo:green
           ports:
             - containerPort: 8080
           readinessProbe:
