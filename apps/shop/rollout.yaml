@@ -25,7 +25,7 @@ spec:
             - ./podinfo
             - --port=9898
             - --port-metrics=9797
-            - --ui-message=shop version 9
+            - --ui-message=shop version 8
             - --ui-color=#7c3aed
           ports:
             - containerPort: 9898
