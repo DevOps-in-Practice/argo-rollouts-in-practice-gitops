@@ -53,3 +53,17 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+---
+# The proxy above gets a generated Service name. This one is fixed, for pods that send requests to the Gateway.
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+  namespace: envoy-gateway-system
+spec:
+  selector:
+    gateway.envoyproxy.io/owning-gateway-name: shared
+    app.kubernetes.io/component: proxy
+  ports:
+    - port: 80
+      targetPort: 10080

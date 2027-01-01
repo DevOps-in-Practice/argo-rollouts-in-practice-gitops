@@ -19,13 +19,9 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - RespectIgnoreDifferences=true
-      # leave everything alone that did not change, also during a release
-      - ApplyOutOfSyncOnly=true
   # Argo Rollouts owns the weights on the route, so Argo CD must leave them alone.
   ignoreDifferences:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       jqPathExpressions:
         - .spec.rules[].backendRefs[].weight
-        # the rule for testers exists only while a canary is running
-        - .spec.rules[] | select(.name == "testers")
