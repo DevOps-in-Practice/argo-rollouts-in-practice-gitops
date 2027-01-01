@@ -24,22 +24,17 @@ spec:
     canary:
       stableService: colors-stable
       canaryService: colors-canary
-      # the old version shrinks while the new one grows
-      dynamicStableScale: true
-      # but never below two pods
-      minPodsPerReplicaSet: 2
       trafficRouting:
         plugins:
           argoproj-labs/gatewayAPI:
             httpRoute: colors
             namespace: weighted
       steps:
+        # one canary pod for a first look
         - setCanaryScale:
-            replicas: 2
+            replicas: 1
         - setWeight: 10
         - pause: {}
-        # from here on, the pods follow the weight again
-        - setCanaryScale:
-            matchTrafficWeight: true
+        # and now most of the users, on the same single pod
         - setWeight: 80
         - pause: {}
