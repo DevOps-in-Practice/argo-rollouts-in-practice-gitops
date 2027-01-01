@@ -3,7 +3,6 @@ kind: Rollout
 metadata:
   name: shop
 spec:
-  replicas: 4
   selector:
     matchLabels:
       app: shop
@@ -22,8 +21,8 @@ spec:
             - ./podinfo
             - --port=9898
             - --port-metrics=9797
-            - --ui-message=shop version 5
-            - --ui-color=#0f766e
+            - --ui-message=shop version 6
+            - --ui-color=#b45309
           ports:
             - containerPort: 9898
           readinessProbe:
@@ -31,6 +30,15 @@ spec:
           resources: {requests: {cpu: 5m, memory: 16Mi}}
   strategy:
     canary:
+      # labels for the pods, only while they have this role
+      canaryMetadata:
+        labels: {role: canary}
+      stableMetadata:
+        labels: {role: stable}
+      # new pods prefer a node without old pods
+      antiAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          weight: 100
       stableService: shop-stable
       canaryService: shop-canary
       trafficRouting:
@@ -39,31 +47,7 @@ spec:
             httpRoute: shop
             namespace: shop
       steps:
-        # two fresh pods, one per version, before the first user
-        - experiment:
-            duration: 60s
-            templates:
-              - name: baseline
-                specRef: stable
-                service: {name: shop-baseline}
-              - name: candidate
-                specRef: canary
-                service: {name: shop-candidate}
-            analyses:
-              - name: requests
-                templateName: send-requests
-              - name: compare
-                templateName: compare-speed
-                args:
-                  - name: baseline
-                    value: "{{templates.baseline.podTemplateHash}}"
-                  - name: candidate
-                    value: "{{templates.candidate.podTemplateHash}}"
         - setWeight: 25
-        - analysis:
-            templates:
-              - templateName: success-rate
-            args:
-              - name: version
-                valueFrom:
-                  podTemplateHashValue: Latest
+        - pause: {}
+        - setWeight: 50
+        - pause: {duration: 10s}
