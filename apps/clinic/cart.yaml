@@ -23,7 +23,7 @@ spec:
   strategy:
     canary:
       stableService: cart-stable
-      canaryService: cart-preview
+      canaryService: cart-canary
       steps:
         - setWeight: 50
         - pause: {duration: 5s}
