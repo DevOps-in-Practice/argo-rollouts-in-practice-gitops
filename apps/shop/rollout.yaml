@@ -5,7 +5,7 @@ metadata:
   annotations:
     notifications.argoproj.io/subscribe.on-rollout-paused.chat: releases
     notifications.argoproj.io/subscribe.on-rollout-aborted.chat: releases
-    notifications.argoproj.io/subscribe.on-rollout-complete.chat: releases
+    notifications.argoproj.io/subscribe.on-rollout-completed.chat: releases
 spec:
   selector:
     matchLabels:
@@ -25,7 +25,7 @@ spec:
             - ./podinfo
             - --port=9898
             - --port-metrics=9797
-            - --ui-message=shop version 7
+            - --ui-message=shop version 8
             - --ui-color=#7c3aed
           ports:
             - containerPort: 9898
