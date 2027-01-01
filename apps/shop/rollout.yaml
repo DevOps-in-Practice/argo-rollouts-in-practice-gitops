@@ -38,15 +38,17 @@ spec:
           argoproj-labs/gatewayAPI:
             httpRoute: shop
             namespace: shop
+      # in the background: this check runs next to the steps
+      analysis:
+        templates:
+          - templateName: watch-errors
+        args:
+          - name: version
+            valueFrom:
+              podTemplateHashValue: Latest
+        startingStep: 1
       steps:
         - setWeight: 25
-        # a step: the release waits until this check has finished
-        - analysis:
-            templates:
-              - templateName: watch-errors
-            args:
-              - name: version
-                valueFrom:
-                  podTemplateHashValue: Latest
+        - pause: {duration: 40s}
         - setWeight: 50
-        - pause: {duration: 20s}
+        - pause: {duration: 30s}
