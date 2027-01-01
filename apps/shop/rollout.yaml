@@ -17,13 +17,17 @@ spec:
     spec:
       containers:
         - name: shop
-          image: ghcr.io/stefanprodan/podinfo:6.10.0
+          image: ghcr.io/stefanprodan/podinfo:6.10.1
           command:
             - ./podinfo
             - --port=9898
             - --port-metrics=9797
-            - --ui-message=shop version 4
-            - --ui-color=#7c3aed
+            - --ui-message=shop version 5
+            - --random-delay=true
+            - --random-delay-min=20
+            - --random-delay-max=60
+            - --random-delay-unit=ms
+            - --ui-color=#0f766e
           ports:
             - containerPort: 9898
           readinessProbe:
@@ -38,17 +42,32 @@ spec:
           argoproj-labs/gatewayAPI:
             httpRoute: shop
             namespace: shop
-      # in the background: this check runs next to the steps
-      analysis:
-        templates:
-          - templateName: watch-errors
-        args:
-          - name: version
-            valueFrom:
-              podTemplateHashValue: Latest
-        startingStep: 1
       steps:
+        # two fresh pods, one per version, before the first user
+        - experiment:
+            duration: 60s
+            templates:
+              - name: baseline
+                specRef: stable
+                service: {name: shop-baseline}
+              - name: candidate
+                specRef: canary
+                service: {name: shop-candidate}
+            analyses:
+              - name: requests
+                templateName: send-requests
+              - name: compare
+                templateName: compare-speed
+                args:
+                  - name: baseline
+                    value: "{{templates.baseline.podTemplateHash}}"
+                  - name: candidate
+                    value: "{{templates.candidate.podTemplateHash}}"
         - setWeight: 25
-        - pause: {duration: 40s}
-        - setWeight: 50
-        - pause: {duration: 30s}
+        - analysis:
+            templates:
+              - templateName: success-rate
+            args:
+              - name: version
+                valueFrom:
+                  podTemplateHashValue: Latest
