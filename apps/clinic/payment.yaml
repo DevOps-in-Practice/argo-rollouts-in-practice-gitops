@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: payment
-          image: argoproj/rollouts-demo:blue
+          image: argoproj/rollouts-demo:yellow
           ports:
             - containerPort: 8080
           readinessProbe:
@@ -40,5 +40,5 @@ spec:
       successCondition: len(result) == 0 || result[0] < 1
       provider:
         prometheus:
-          address: http://prometheus.monitoring:9090
+          address: http://prometheus.monitor:9090
           query: sum(rollout_info{namespace="clinic", phase="Error"})

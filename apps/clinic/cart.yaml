@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: cart
-          image: argoproj/rollouts-demo:blue
+          image: argoproj/rollouts-demo:yellow
           ports:
             - containerPort: 8080
           readinessProbe:
@@ -23,7 +23,7 @@ spec:
   strategy:
     canary:
       stableService: cart-stable
-      canaryService: cart-canary
+      canaryService: cart-preview
       steps:
         - setWeight: 50
         - pause: {duration: 5s}
