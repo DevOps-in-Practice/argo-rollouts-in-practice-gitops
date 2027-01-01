@@ -25,12 +25,28 @@ spec:
       stableService: colors-stable
       canaryService: colors-canary
       trafficRouting:
+        managedRoutes:
+          - name: testers
         plugins:
           argoproj-labs/gatewayAPI:
-            httpRoute: colors
+            httpRoutes:
+              - name: colors
+                useHeaderRoutes: true
             namespace: weighted
       steps:
-        - setWeight: 5
+        # one canary pod, no users
+        - setCanaryScale:
+            replicas: 1
+        # requests with this header go to the canary
+        - setHeaderRoute:
+            name: testers
+            match:
+              - headerName: X-Tester
+                headerValue:
+                  exact: "yes"
         - pause: {}
+        # from here on, normal users as well
+        - setCanaryScale:
+            matchTrafficWeight: true
         - setWeight: 50
         - pause: {duration: 40s}
