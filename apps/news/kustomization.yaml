@@ -4,7 +4,7 @@ resources:
 configMapGenerator:
   - name: news-config
     literals:
-      - PODINFO_UI_MESSAGE=Good evening
+      - PODINFO_UI_MESSAGE=Good morning
 # Without this file, the Rollout keeps the name without the hash.
 configurations:
   - rollout-transform.yaml
