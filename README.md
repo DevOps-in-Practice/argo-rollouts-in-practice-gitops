@@ -10,6 +10,7 @@ it, and Argo Rollouts decides how fast a new version reaches the users.
 | `apps/` | One folder per application, with its Rollout, Services and route |
 | `argocd/` | One Argo CD Application per folder in `apps/` |
 | `migration/` | Lecture 2.5: the files that move the running Deployment in `apps/legacy` to a Rollout |
+| `lectures/` | From Section 3 on: the files that a lecture copies over an application, in a folder per lecture |
 
 ## Start
 
@@ -45,6 +46,13 @@ The script prints the command that shows the admin password.
 
 Change the image tag in `apps/colors/rollout.yaml` (`blue`, `yellow`, `purple`, `green`, `orange` or `red`), commit
 and push. Argo CD syncs the commit, and the Rollout walks through its steps.
+
+## Always set `resources`
+
+Some Applications here use `RespectIgnoreDifferences=true`. With Argo CD 3.6, a sync with this option can report success
+and still skip a change to a Rollout, when a container has no `resources` block or writes a value in an unusual form, such
+as `cpu: 1000m` instead of `cpu: 1` ([argo-cd#23283](https://github.com/argoproj/argo-cd/issues/23283)). The application
+then stays `OutOfSync`. So every Rollout in this repository that is synced with this option sets `resources`.
 
 ## Clean up
 

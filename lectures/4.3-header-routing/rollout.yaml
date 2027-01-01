@@ -1,0 +1,52 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: colors
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: colors
+  template:
+    metadata:
+      labels:
+        app: colors
+    spec:
+      containers:
+        - name: colors
+          image: argoproj/rollouts-demo:yellow
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /, port: 8080}
+          resources: {requests: {cpu: 5m, memory: 16Mi}}
+  strategy:
+    canary:
+      stableService: colors-stable
+      canaryService: colors-canary
+      trafficRouting:
+        managedRoutes:
+          - name: testers
+        plugins:
+          argoproj-labs/gatewayAPI:
+            httpRoutes:
+              - name: colors
+                useHeaderRoutes: true
+            namespace: weighted
+      steps:
+        # one canary pod, no users
+        - setCanaryScale:
+            replicas: 1
+        # requests with this header go to the canary
+        - setHeaderRoute:
+            name: testers
+            match:
+              - headerName: X-Tester
+                headerValue:
+                  exact: "yes"
+        - pause: {}
+        # from here on, normal users as well
+        - setCanaryScale:
+            matchTrafficWeight: true
+        - setWeight: 50
+        - pause: {duration: 40s}
