@@ -2,6 +2,10 @@ apiVersion: argoproj.io/v1alpha1
 kind: Rollout
 metadata:
   name: shop
+  annotations:
+    notifications.argoproj.io/subscribe.on-rollout-paused.chat: releases
+    notifications.argoproj.io/subscribe.on-rollout-aborted.chat: releases
+    notifications.argoproj.io/subscribe.on-rollout-complete.chat: releases
 spec:
   selector:
     matchLabels:
@@ -21,8 +25,8 @@ spec:
             - ./podinfo
             - --port=9898
             - --port-metrics=9797
-            - --ui-message=shop version 6
-            - --ui-color=#b45309
+            - --ui-message=shop version 7
+            - --ui-color=#7c3aed
           ports:
             - containerPort: 9898
           readinessProbe:
