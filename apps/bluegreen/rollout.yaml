@@ -20,8 +20,13 @@ spec:
           readinessProbe:
             httpGet: {path: /, port: 8080}
           resources: {requests: {cpu: 5m, memory: 16Mi}}
+  # going back to one of the last three versions needs no pause
+  rollbackWindow:
+    revisions: 3
   strategy:
     blueGreen:
       activeService: colors-active
       previewService: colors-preview
       autoPromotionEnabled: false
+      # the old version keeps running for this long after the switch
+      scaleDownDelaySeconds: 20
