@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: success-rate
+spec:
+  args:
+    - name: version
+  metrics:
+    - name: success-rate
+      interval: 10s
+      count: 3
+      successCondition: result[0] >= 0.95
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring:9090
+          query: |
+            sum(rate(http_requests_total{namespace="shop", version_hash="{{args.version}}", status="200"}[30s]))
+            /
+            sum(rate(http_requests_total{namespace="shop", version_hash="{{args.version}}"}[30s]))

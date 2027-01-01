@@ -1,0 +1,96 @@
+# The team chat of the lab: it shows every message that it receives on http://chat.localhost:8080.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: chat
+  namespace: monitoring
+data:
+  chat.py: |
+    import html, json, time
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    messages = []
+    colors = {"good": "#16a34a", "bad": "#dc2626", "wait": "#d97706"}
+    page = """<!doctype html><title>Team chat</title><meta http-equiv=refresh content=2>
+    <style>body{background:#0f172a;color:#e2e8f0;font:22px system-ui;margin:0}
+    h1{font-size:28px;margin:0;padding:22px 40px;background:#1e293b}
+    div{margin:22px 40px;padding:18px 24px;background:#1e293b;border-left:8px solid;border-radius:8px}
+    small{color:#94a3b8;margin-left:12px}p{margin:8px 0 0}</style><h1># releases</h1>"""
+
+    class Chat(BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = page + ("".join(messages) or "<p style='margin:40px'>No messages yet.</p>")
+            self.answer(body)
+
+        def do_POST(self):
+            m = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            text = html.escape(m["text"])
+            color = colors.get(m.get("mood"), "#64748b")
+            messages.append(f"<div style='border-color:{color}'><b>Argo Rollouts</b>"
+                            f"<small>{time.strftime('%H:%M:%S')}</small><p>{text}</p></div>")
+            self.answer("ok")
+
+        def answer(self, body):
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(body.encode())
+
+    ThreadingHTTPServer(("", 8000), Chat).serve_forever()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chat
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: chat
+  template:
+    metadata:
+      labels:
+        app: chat
+    spec:
+      containers:
+        - name: chat
+          image: python:3.14-alpine
+          command: [python, -u, /app/chat.py]
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            tcpSocket: {port: 8000}
+          volumeMounts:
+            - name: app
+              mountPath: /app
+      volumes:
+        - name: app
+          configMap:
+            name: chat
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chat
+  namespace: monitoring
+spec:
+  selector:
+    app: chat
+  ports:
+    - port: 80
+      targetPort: 8000
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: chat
+  namespace: monitoring
+spec:
+  parentRefs:
+    - name: shared
+      namespace: gateway
+  hostnames: ["chat.localhost"]
+  rules:
+    - backendRefs:
+        - name: chat
+          port: 80

@@ -1,0 +1,15 @@
+resources:
+  - rollout.yaml
+# Kustomize adds a hash of the content to the name of this ConfigMap.
+configMapGenerator:
+  - name: news-config
+    literals:
+      - PODINFO_UI_MESSAGE=Good morning
+# Without this file, the Rollout keeps the name without the hash.
+configurations:
+  - rollout-transform.yaml
+# Stable pods still need the old ConfigMap, so Argo CD must not delete it.
+generatorOptions:
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+    argocd.argoproj.io/compare-options: IgnoreExtraneous

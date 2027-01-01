@@ -1,0 +1,45 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: colors
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: colors
+  template:
+    metadata:
+      labels:
+        app: colors
+    spec:
+      containers:
+        - name: colors
+          image: argoproj/rollouts-demo:blue
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /, port: 8080}
+          resources: {requests: {cpu: 5m, memory: 16Mi}}
+  # going back to one of the last three versions needs no check
+  rollbackWindow:
+    revisions: 3
+  strategy:
+    blueGreen:
+      activeService: colors-active
+      previewService: colors-preview
+      # before the switch: a Job tests the preview
+      prePromotionAnalysis:
+        templates:
+          - templateName: smoke-test
+        args:
+          - name: service
+            value: colors-preview
+      # after the switch: the controller checks the address of the users
+      postPromotionAnalysis:
+        templates:
+          - templateName: web-check
+        args:
+          - name: url
+            value: http://colors-active.bluegreen/color
+          - name: expected
+            value: green

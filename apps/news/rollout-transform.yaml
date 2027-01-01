@@ -1,0 +1,7 @@
+# Kustomize knows the built-in kinds only. This tells it where a Rollout refers to a ConfigMap.
+nameReference:
+  - kind: ConfigMap
+    version: v1
+    fieldSpecs:
+      - path: spec/template/spec/containers/envFrom/configMapRef/name
+        kind: Rollout

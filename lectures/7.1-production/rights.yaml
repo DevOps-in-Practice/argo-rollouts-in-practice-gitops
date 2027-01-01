@@ -1,0 +1,16 @@
+# Who may do what in Argo CD. The group comes from your single sign-on.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: argocd-rbac-cm
+    app.kubernetes.io/part-of: argocd
+data:
+  policy.csv: |
+    p, role:release, applications, get, default/*, allow
+    p, role:release, applications, action/argoproj.io/Rollout/resume, default/*, allow
+    p, role:release, applications, action/argoproj.io/Rollout/abort, default/*, allow
+    p, role:release, applications, action/argoproj.io/Rollout/retry, default/*, allow
+    g, release-managers, role:release

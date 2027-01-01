@@ -1,0 +1,57 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: shop
+  annotations:
+    notifications.argoproj.io/subscribe.on-rollout-paused.chat: releases
+    notifications.argoproj.io/subscribe.on-rollout-aborted.chat: releases
+    notifications.argoproj.io/subscribe.on-rollout-complete.chat: releases
+spec:
+  selector:
+    matchLabels:
+      app: shop
+  template:
+    metadata:
+      labels:
+        app: shop
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9797"
+    spec:
+      containers:
+        - name: shop
+          image: ghcr.io/stefanprodan/podinfo:6.10.1
+          command:
+            - ./podinfo
+            - --port=9898
+            - --port-metrics=9797
+            - --ui-message=shop version 7
+            - --ui-color=#7c3aed
+          ports:
+            - containerPort: 9898
+          readinessProbe:
+            tcpSocket: {port: 9898}
+          resources: {requests: {cpu: 5m, memory: 16Mi}}
+  strategy:
+    canary:
+      # labels for the pods, only while they have this role
+      canaryMetadata:
+        labels: {role: canary}
+      stableMetadata:
+        labels: {role: stable}
+      # new pods prefer a node without old pods
+      antiAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          weight: 100
+      stableService: shop-stable
+      canaryService: shop-canary
+      trafficRouting:
+        plugins:
+          argoproj-labs/gatewayAPI:
+            httpRoute: shop
+            namespace: shop
+      steps:
+        - setWeight: 25
+        - pause: {}
+        - setWeight: 50
+        - pause: {duration: 10s}

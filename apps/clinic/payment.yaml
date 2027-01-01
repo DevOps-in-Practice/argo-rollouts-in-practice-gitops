@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: payment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: payment
+  template:
+    metadata:
+      labels:
+        app: payment
+    spec:
+      containers:
+        - name: payment
+          image: argoproj/rollouts-demo:blue
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /, port: 8080}
+          resources: {requests: {cpu: 5m, memory: 16Mi}}
+  strategy:
+    canary:
+      steps:
+        - setWeight: 50
+        - analysis:
+            templates:
+              - templateName: payment-check
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: payment-check
+spec:
+  metrics:
+    - name: errors
+      interval: 2s
+      count: 3
+      successCondition: len(result) == 0 || result[0] < 1
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring:9090
+          query: sum(rollout_info{namespace="clinic", phase="Error"})

@@ -1,0 +1,29 @@
+# One metric with a grey zone, and one that only reports.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: two-limits
+spec:
+  args:
+    - name: version
+  # this metric is measured and shown, but it never decides
+  dryRun:
+    - metricName: requests-per-second
+  metrics:
+    - name: response-time
+      # clearly good below 1 ms, clearly bad above 1 s, and in between a person decides
+      successCondition: result[0] < 0.001
+      failureCondition: result[0] > 1
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring:9090
+          query: |
+            histogram_quantile(0.95, sum by (le) (
+              rate(http_request_duration_seconds_bucket{namespace="shop", version_hash="{{args.version}}"}[30s])))
+    - name: requests-per-second
+      successCondition: result[0] > 1000
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring:9090
+          query: |
+            sum(rate(http_requests_total{namespace="shop", version_hash="{{args.version}}"}[30s]))

@@ -1,0 +1,73 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: checkout
+  annotations:
+    notifications.argoproj.io/subscribe.on-rollout-aborted.chat: releases
+    notifications.argoproj.io/subscribe.on-rollout-completed.chat: releases
+spec:
+  # no replicas: the autoscaler owns them
+  progressDeadlineSeconds: 120
+  progressDeadlineAbort: true
+  selector:
+    matchLabels:
+      app: checkout
+  template:
+    metadata:
+      labels:
+        app: checkout
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9797"
+    spec:
+      containers:
+        - name: checkout
+          image: ghcr.io/stefanprodan/podinfo:6.10.1
+          command:
+            - ./podinfo
+            - --port=9898
+            - --port-metrics=9797
+            - --ui-message=checkout version 3
+            - --random-error=true   # the bug: about one request in three fails
+            - --ui-color=#dc2626
+          ports:
+            - containerPort: 9898
+          readinessProbe:
+            tcpSocket: {port: 9898}
+          resources: {requests: {cpu: 5m, memory: 16Mi}}
+  strategy:
+    canary:
+      stableService: checkout-stable
+      canaryService: checkout-canary
+      trafficRouting:
+        managedRoutes:
+          - name: testers
+        plugins:
+          argoproj-labs/gatewayAPI:
+            httpRoutes:
+              - name: checkout
+                useHeaderRoutes: true
+            namespace: checkout
+      steps:
+        # 1. one pod, only for testers
+        - setCanaryScale: {replicas: 1}
+        - setHeaderRoute:
+            name: testers
+            match:
+              - headerName: X-Tester
+                headerValue: {exact: "yes"}
+        - analysis:
+            templates:
+              - templateName: smoke-test
+        # 2. a few real users, and a look at the numbers
+        - setCanaryScale: {matchTrafficWeight: true}
+        - setWeight: 20
+        - analysis:
+            templates:
+              - templateName: success-rate
+            args:
+              - name: version
+                valueFrom: {podTemplateHashValue: Latest}
+        # 3. half of the users, for a moment
+        - setWeight: 50
+        - pause: {duration: 15s}

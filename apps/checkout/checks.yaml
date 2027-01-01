@@ -1,0 +1,47 @@
+# Check one: thirty requests through the front door, with the header of the testers.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: smoke-test
+spec:
+  metrics:
+    - name: thirty-good-answers
+      provider:
+        job:
+          spec:
+            backoffLimit: 0
+            template:
+              spec:
+                restartPolicy: Never
+                containers:
+                  - name: curl
+                    image: curlimages/curl:8.17.0
+                    command: [sh, -ec]
+                    args:
+                      - |
+                        sleep 5
+                        for i in $(seq 30); do
+                          curl -sS --fail -m 2 -o /dev/null -H "Host: checkout.localhost" -H "X-Tester: yes" http://gateway.envoy-gateway-system/
+                        done
+---
+# Check two: the success rate of the new version, measured with real users.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: success-rate
+spec:
+  args:
+    - name: version
+  metrics:
+    - name: success-rate
+      initialDelay: 20s
+      interval: 5s
+      count: 3
+      successCondition: len(result) > 0 && result[0] >= 0.95
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring:9090
+          query: |
+            sum(rate(http_requests_total{namespace="checkout", version_hash="{{args.version}}", status="200"}[30s]))
+            /
+            sum(rate(http_requests_total{namespace="checkout", version_hash="{{args.version}}"}[30s]))

@@ -8,6 +8,7 @@ it, and Argo Rollouts decides how fast a new version reaches the users.
 | `lab/` | The local lab: a kind cluster with Envoy Gateway, Argo Rollouts and Argo CD |
 | `lab/plugin/` | The Gateway API traffic plugin, for Arm (`arm64`) and Intel or AMD (`amd64`) machines |
 | `apps/` | One folder per application, with its Rollout, Services and route |
+| `platform/` | From Section 5 on: Prometheus, and later the autoscaler metrics, the team chat and Grafana |
 | `argocd/` | One Argo CD Application per folder in `apps/` |
 | `migration/` | Lecture 2.5: the files that move the running Deployment in `apps/legacy` to a Rollout |
 | `lectures/` | From Section 3 on: the files that a lecture copies over an application, in a folder per lecture |
@@ -41,6 +42,16 @@ On Windows, work inside WSL 2.
 
 Argo CD answers at <http://argocd.localhost:8080>, and the first application at <http://demo.localhost:8080>.
 The script prints the command that shows the admin password.
+
+| Address | What it is | From lecture |
+|---|---|---|
+| <http://bluegreen.localhost:8080> and <http://preview.localhost:8080> | The blue-green application | 3.1 |
+| <http://weighted.localhost:8080> | The canary with a traffic router | 4.2 |
+| <http://shop.localhost:8080> and <http://prometheus.localhost:8080> | The shop and its metrics | 5.1 |
+| <http://chat.localhost:8080> and <http://grafana.localhost:8080/d/releases> | Messages and the dashboard | 6.2 |
+| <http://checkout.localhost:8080> | The capstone | 7.2 |
+
+The chat and Grafana have no login. They are for this lab only.
 
 ## Release a new version
 

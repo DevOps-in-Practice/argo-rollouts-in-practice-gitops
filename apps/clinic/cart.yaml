@@ -1,0 +1,51 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: cart
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cart
+  template:
+    metadata:
+      labels:
+        app: cart
+    spec:
+      containers:
+        - name: cart
+          image: argoproj/rollouts-demo:blue
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /, port: 8080}
+          resources: {requests: {cpu: 5m, memory: 16Mi}}
+  strategy:
+    canary:
+      stableService: cart-stable
+      canaryService: cart-canary
+      steps:
+        - setWeight: 50
+        - pause: {duration: 5s}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cart-stable
+spec:
+  selector:
+    app: cart
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cart-canary
+spec:
+  selector:
+    app: cart
+  ports:
+    - port: 80
+      targetPort: 8080

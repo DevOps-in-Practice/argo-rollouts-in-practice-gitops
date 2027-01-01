@@ -1,0 +1,54 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: shop
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: shop
+  template:
+    metadata:
+      labels:
+        app: shop
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9797"
+    spec:
+      containers:
+        - name: shop
+          image: ghcr.io/stefanprodan/podinfo:6.10.0
+          command:
+            - ./podinfo
+            - --port=9898
+            - --port-metrics=9797
+            - --ui-message=shop version 4
+            - --ui-color=#7c3aed
+          ports:
+            - containerPort: 9898
+          readinessProbe:
+            tcpSocket: {port: 9898}
+          resources: {requests: {cpu: 5m, memory: 16Mi}}
+  strategy:
+    canary:
+      stableService: shop-stable
+      canaryService: shop-canary
+      trafficRouting:
+        plugins:
+          argoproj-labs/gatewayAPI:
+            httpRoute: shop
+            namespace: shop
+      # in the background: this check runs next to the steps
+      analysis:
+        templates:
+          - templateName: watch-errors
+        args:
+          - name: version
+            valueFrom:
+              podTemplateHashValue: Latest
+        startingStep: 1
+      steps:
+        - setWeight: 25
+        - pause: {duration: 40s}
+        - setWeight: 50
+        - pause: {duration: 30s}

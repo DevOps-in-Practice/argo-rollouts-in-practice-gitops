@@ -1,0 +1,21 @@
+# Customers: this pod opens the checkout through the Gateway about 20 times per second.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customers
+spec:
+  selector:
+    matchLabels:
+      app: customers
+  template:
+    metadata:
+      labels:
+        app: customers
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: curl
+          image: curlimages/curl:8.17.0
+          command: [sh, -c]
+          args:
+            - while true; do curl -s -m 2 -o /dev/null -H Host:checkout.localhost http://gateway.envoy-gateway-system/; sleep 0.04; done

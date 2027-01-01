@@ -1,0 +1,53 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: shop
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: shop
+  template:
+    metadata:
+      labels:
+        app: shop
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9797"
+    spec:
+      containers:
+        - name: shop
+          image: ghcr.io/stefanprodan/podinfo:6.9.2
+          command:
+            - ./podinfo
+            - --port=9898
+            - --port-metrics=9797
+            - --random-error=true   # the bug: about one request in three fails
+            - --ui-message=shop version 3
+            - --ui-color=#b45309
+          ports:
+            - containerPort: 9898
+          readinessProbe:
+            tcpSocket: {port: 9898}
+          resources: {requests: {cpu: 5m, memory: 16Mi}}
+  strategy:
+    canary:
+      stableService: shop-stable
+      canaryService: shop-canary
+      trafficRouting:
+        plugins:
+          argoproj-labs/gatewayAPI:
+            httpRoute: shop
+            namespace: shop
+      steps:
+        - setWeight: 25
+        - pause: {duration: 30s}
+        - analysis:
+            templates:
+              - templateName: success-rate
+            args:
+              - name: version
+                valueFrom:
+                  podTemplateHashValue: Latest
+        - setWeight: 50
+        - pause: {duration: 20s}

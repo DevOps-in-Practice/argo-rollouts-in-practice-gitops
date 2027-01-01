@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: news
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: news
+  template:
+    metadata:
+      labels:
+        app: news
+    spec:
+      containers:
+        - name: news
+          image: ghcr.io/stefanprodan/podinfo:6.10.1
+          envFrom:
+            - configMapRef:
+                name: news-config
+          readinessProbe:
+            tcpSocket: {port: 9898}
+          resources: {requests: {cpu: 5m, memory: 16Mi}}
+  strategy:
+    canary:
+      steps:
+        - setWeight: 34
+        - pause: {}

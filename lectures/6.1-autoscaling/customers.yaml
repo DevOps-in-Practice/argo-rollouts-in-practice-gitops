@@ -1,0 +1,22 @@
+# A busy day: each of these pods opens the shop through the Gateway again and again.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customers
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: customers
+  template:
+    metadata:
+      labels:
+        app: customers
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: curl
+          image: curlimages/curl:8.17.0
+          command: [sh, -c]
+          args:
+            - while true; do curl -s -m 2 -o /dev/null -H Host:shop.localhost http://gateway.envoy-gateway-system/; sleep 0.04; done

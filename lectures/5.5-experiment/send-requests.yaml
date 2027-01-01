@@ -1,0 +1,27 @@
+# The pods of an experiment get no users, so this Job sends the same requests to both versions.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: send-requests
+spec:
+  metrics:
+    - name: requests
+      provider:
+        job:
+          spec:
+            backoffLimit: 0
+            template:
+              spec:
+                restartPolicy: Never
+                containers:
+                  - name: curl
+                    image: curlimages/curl:8.17.0
+                    command: [sh, -c]
+                    args:
+                      - |
+                        end=$(($(date +%s) + 50))
+                        while [ $(date +%s) -lt $end ]; do
+                          curl -s -o /dev/null http://shop-baseline:9898/
+                          curl -s -o /dev/null http://shop-candidate:9898/
+                          sleep 0.05
+                        done
