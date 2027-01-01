@@ -1,10 +1,9 @@
-# A busy day: each of these pods opens the shop through the Gateway again and again.
+# Customers: this pod opens the shop through the Gateway about 20 times per second.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: customers
 spec:
-  replicas: 5
   selector:
     matchLabels:
       app: customers

@@ -22,13 +22,13 @@ spec:
     spec:
       containers:
         - name: checkout
-          image: ghcr.io/stefanprodan/podinfo:6.10.0
+          image: ghcr.io/stefanprodan/podinfo:6.9.4
           command:
             - ./podinfo
             - --port=9898
             - --port-metrics=9797
-            - --ui-message=checkout version 2
-            - --ui-color=#16a34a
+            - --ui-message=checkout version 1
+            - --ui-color=#34577c
           ports:
             - containerPort: 9898
           readinessProbe:

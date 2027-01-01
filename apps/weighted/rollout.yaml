@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: colors
-          image: argoproj/rollouts-demo:green
+          image: argoproj/rollouts-demo:blue
           ports:
             - containerPort: 8080
           readinessProbe:
@@ -24,22 +24,13 @@ spec:
     canary:
       stableService: colors-stable
       canaryService: colors-canary
-      # the old version shrinks while the new one grows
-      dynamicStableScale: true
-      # but never below two pods
-      minPodsPerReplicaSet: 2
       trafficRouting:
         plugins:
           argoproj-labs/gatewayAPI:
             httpRoute: colors
             namespace: weighted
       steps:
-        - setCanaryScale:
-            replicas: 2
-        - setWeight: 10
+        - setWeight: 5
         - pause: {}
-        # from here on, the pods follow the weight again
-        - setCanaryScale:
-            matchTrafficWeight: true
-        - setWeight: 80
-        - pause: {}
+        - setWeight: 50
+        - pause: {duration: 40s}
