@@ -23,10 +23,6 @@ spec:
             - --port=9898
             - --port-metrics=9797
             - --ui-message=shop version 5
-            - --random-delay=true
-            - --random-delay-min=20
-            - --random-delay-max=60
-            - --random-delay-unit=ms
             - --ui-color=#0f766e
           ports:
             - containerPort: 9898
